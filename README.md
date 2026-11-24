@@ -6,7 +6,7 @@
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
 [![DuckDB](https://img.shields.io/badge/SQL-DuckDB-yellow.svg)](https://duckdb.org/)
 [![React](https://img.shields.io/badge/UI-React_19_%2B_TypeScript-61DAFB.svg)](https://react.dev/)
-[![Claude](https://img.shields.io/badge/LLM-Claude-D97757.svg)](https://www.anthropic.com/)
+[![Groq](https://img.shields.io/badge/LLM-Groq-F55036.svg)](https://groq.com/)
 
 ---
 
@@ -31,10 +31,33 @@ Two rules shape the design:
                                 track matching,         tables and
                                 reconciliation          views
                                                                 │
-                                                 RAG engine (Claude)
+                                                 RAG engine
                                                  Rules route the question
                                                  Groq writes the answer, checked against the evidence
-                                                 Claude reads car numbers from photos
+                                                 Moments: race state at any photo's time
+```
+
+## Known data issues
+
+- **Cars 35 and 84 are left out of the live running order.** Their lap records do not match their official results: car 84 was disqualified and its lap records are about 205 seconds short of its official total (it also has an extra lap); car 35 retired and its record includes about 527 seconds that no lap accounts for. The rest of the field is scaled to official totals, so penalties count where they fell.
+- **161 entries versus 159 classified.** The organiser's entry list has 161 cars; the classification has 159. The two extra entries are not yet explained.
+- **Photos and videos are placed on the race clock, not the lap.** Race position at a moment is approximate between laps.
+
+## Public demo without a server
+
+`scripts/export_static_demo.py` writes every API response to `frontend/public/demo/`, and the dashboard reads those files when built with `VITE_STATIC_DEMO=true`. The owner has confirmed that GPS data may be used in this project. The public copy still leaves out coordinates and capture timestamps, and rounds distances to 50 m. A photo's place is shown only as its nearest track section and that distance, so the public data cannot be used to find where the owner is now. The export fails if a coordinate key appears in its output. Answers to the prepared questions come from `--answers`, which needs a Groq key. Photo search needs the live API.
+
+```bash
+python scripts/export_static_demo.py --answers   # needs GROQ_API_KEY
+cd frontend && VITE_STATIC_DEMO=true npm run build
+```
+
+## Measuring answer quality
+
+`scripts/eval_answers.py` asks the 10 evaluation questions and checks each answer against values read from `timing.duckdb` when the question set is built. It counts answers that are correct, answered and past the citation check, and writes the result to `docs/EVAL_REPORT.md`. It needs a Groq key.
+
+```bash
+python scripts/eval_answers.py
 ```
 
 ## Verified so far
@@ -43,6 +66,7 @@ Two rules shape the design:
 - Lap and sector times: every car's sector sums match its lap times, and lap counts match the official counts.
 - Penalties: the official list (19 entries, with car numbers) explains the gap between lap sums and official totals for 14 cars, to the second.
 - Media: 99 items placed on the race clock, 23 of them on the circuit, each assigned to a named section.
+- Moments: every one of the 99 items returns its race state, and no car is ever shown ahead of its official lap count (tests in `tests/test_moments.py`).
 
 Open items are listed in [PROJECT_SPEC_AND_GUIDE.md](PROJECT_SPEC_AND_GUIDE.md#4-data-sources-and-verification).
 
@@ -90,7 +114,7 @@ The frontend (React, TypeScript, Vite) is in progress.
 | Storage | DuckDB (verified timing), LanceDB and BM25 (planned) |
 | API | FastAPI, Pydantic v2, Uvicorn |
 | Frontend | React 19, TypeScript, Vite |
-| LLM | Groq for text answers (`openai/gpt-oss-120b`, free tier); Claude for photo reading (`claude-sonnet-5-5`) and offline judging (`claude-opus-5-5`) |
+| LLM | Groq for text answers (`openai/gpt-oss-120b`, free tier). Claude is optional and not needed to run the project |
 | Testing | pytest, httpx |
 
 ---

@@ -17,6 +17,7 @@ DEFAULT_DB = Path(__file__).resolve().parents[2] / "data/processed/timing.duckdb
 class TimingStore:
     def __init__(self, path: Path | str = DEFAULT_DB) -> None:
         self.path = Path(path)
+        self._scaled: list[dict[str, Any]] | None = None
 
     @property
     def available(self) -> bool:
@@ -76,36 +77,56 @@ class TimingStore:
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         return self._rows(f"SELECT * FROM media_timeline {where} ORDER BY race_elapsed_s", params)
 
+    def _scaled_laps(self) -> list[dict[str, Any]]:
+        """Lap end times scaled to each car's official total, for cars whose records agree
+        with the official result (laps and total within 1 %). Loaded once per store."""
+        if self._scaled is None:
+            self._scaled = self._rows(
+                """WITH cum AS (
+                     SELECT s.car_number, s.lap,
+                            SUM(s.lap_time_s) OVER (PARTITION BY s.car_number ORDER BY s.lap) AS end_s
+                     FROM sectors s WHERE s.lap_time_s IS NOT NULL),
+                   sums AS (SELECT car_number, max(end_s) AS lap_sum, max(lap) AS laps
+                            FROM cum GROUP BY car_number),
+                   ok AS (
+                     SELECT sm.car_number, sm.lap_sum, cs.total_time_s
+                     FROM sums sm JOIN car_summary cs USING (car_number)
+                     WHERE sm.lap_sum > 0 AND sm.laps = cs.laps
+                       AND abs(sm.lap_sum - cs.total_time_s) <= 0.01 * cs.total_time_s)
+                   SELECT c.car_number, c.lap, c.end_s * ok.total_time_s / ok.lap_sum AS end_adj,
+                          cs.team, cs.drivers
+                   FROM cum c
+                   JOIN ok USING (car_number)
+                   JOIN car_summary cs USING (car_number)
+                   ORDER BY c.car_number, c.lap""")
+        return self._scaled
+
     def running_order(self, race_elapsed_s: float, limit: int = 15) -> list[dict[str, Any]]:
         """Cars ranked at a race time: most laps completed first, then who completed them first.
 
-        Each car's lap times are scaled to its official total (which includes penalties). Cars whose
-        lap records do not match their official laps or total (within 1 %) are left out.
+        Lap times are scaled to each car's official total, so penalties are included where they
+        fell. Cars whose lap records do not match their official result are left out (see
+        _scaled_laps).
         """
-        return self._rows(
-            """WITH cum AS (
-                 SELECT s.car_number, s.lap,
-                        SUM(s.lap_time_s) OVER (PARTITION BY s.car_number ORDER BY s.lap) AS end_s
-                 FROM sectors s WHERE s.lap_time_s IS NOT NULL),
-               sums AS (SELECT car_number, max(end_s) AS lap_sum, max(lap) AS laps FROM cum GROUP BY car_number),
-               ok AS (
-                 SELECT sm.car_number, sm.lap_sum, cs.total_time_s, cs.laps AS official_laps
-                 FROM sums sm JOIN car_summary cs USING (car_number)
-                 WHERE sm.lap_sum > 0 AND sm.laps = cs.laps
-                   AND abs(sm.lap_sum - cs.total_time_s) <= 0.01 * cs.total_time_s),
-               fit AS (
-                 SELECT c.car_number, c.lap,
-                        c.end_s * ok.total_time_s / ok.lap_sum AS end_adj
-                 FROM cum c JOIN ok USING (car_number)),
-               done AS (
-                 SELECT car_number, max(lap) AS laps, max(end_adj) AS last_end_s
-                 FROM fit WHERE end_adj <= ? GROUP BY car_number)
-               SELECT d.car_number, d.laps, d.last_end_s, c.team, c.drivers
-               FROM done d LEFT JOIN car_summary c USING (car_number)
-               ORDER BY d.laps DESC, d.last_end_s ASC
-               LIMIT ?""",
-            [race_elapsed_s, limit],
-        )
+        done: dict[int, dict[str, Any]] = {}
+        for r in self._scaled_laps():
+            if r["end_adj"] > race_elapsed_s:
+                continue
+            car = done.get(r["car_number"])
+            if car is None or r["lap"] > car["laps"]:
+                done[r["car_number"]] = {
+                    "car_number": r["car_number"], "laps": r["lap"],
+                    "last_end_s": r["end_adj"], "team": r["team"], "drivers": r["drivers"],
+                }
+        ranked = sorted(done.values(), key=lambda c: (-c["laps"], c["last_end_s"]))
+        return ranked[:limit]
+
+    def excluded_cars(self) -> list[int]:
+        """Cars left out of the running order because their lap records disagree with the result."""
+        included = {r["car_number"] for r in self._scaled_laps()}
+        return [r["car_number"] for r in self._rows(
+            "SELECT car_number FROM car_summary ORDER BY car_number")
+            if r["car_number"] not in included]
 
     def counts(self) -> dict[str, int]:
         out: dict[str, int] = {}
