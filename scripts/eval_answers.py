@@ -49,11 +49,12 @@ def main() -> int:
         time.sleep(2)  # stay under the free-tier rate limit
 
     total = len(cases)
+    model = model_for("text")
     report = ROOT / "docs" / "EVAL_REPORT.md"
     lines = [
         "# Answer evaluation",
         "",
-        f"Run on {date.today().isoformat()} with `{model_for("text")}`. "
+        f"Run on {date.today().isoformat()} with `{model}`. "
         f"Expected values come from `timing.duckdb` when the question set is built.",
         "",
         f"- Passed (correct and verified): **{passed}/{total}**",
