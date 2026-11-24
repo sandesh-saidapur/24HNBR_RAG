@@ -15,6 +15,7 @@ interface Props {
  * out. The edges fade into the page. The photos shown are those nearest the race clock.
  */
 export function PhotoWindow({ slides, clock }: Props) {
+  const [missing, setMissing] = useState<Record<string, true>>({});
   const { list, start } = useMemo(() => {
     const timed = slides.filter((s) => s.race_elapsed_s !== undefined);
     const pool = timed.length ? timed : slides;
@@ -75,7 +76,20 @@ export function PhotoWindow({ slides, clock }: Props) {
           }
         }}
       >
-        <img key={current.src} src={current.src} alt={current.caption} className="photo-main" />
+        {missing[current.src] ? (
+          <div className="photo-missing" role="img" aria-label={current.caption}>
+            <p>This photo is not in the build.</p>
+            <p className="small muted">Run scripts/build_dashboard_assets.py, then reload.</p>
+          </div>
+        ) : (
+          <img
+            key={current.src}
+            src={current.src}
+            alt={current.caption}
+            className="photo-main"
+            onError={() => setMissing((m) => ({ ...m, [current.src]: true }))}
+          />
+        )}
         <div className="photo-glow" aria-hidden="true" />
         <button type="button" className="photo-zoom" onClick={() => setZoomed(true)}>
           Full size
