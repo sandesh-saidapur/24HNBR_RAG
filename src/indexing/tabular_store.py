@@ -79,20 +79,30 @@ class TimingStore:
     def running_order(self, race_elapsed_s: float, limit: int = 15) -> list[dict[str, Any]]:
         """Cars ranked at a race time: most laps completed first, then who completed them first.
 
-        Laps are summed from the official per-lap times, starting from the race start.
+        Each car's lap times are scaled to its official total (which includes penalties). Cars whose
+        lap records do not match their official laps or total (within 1 %) are left out.
         """
         return self._rows(
             """WITH cum AS (
-                 SELECT car_number, lap,
-                        SUM(lap_time_s) OVER (PARTITION BY car_number ORDER BY lap) AS end_s
-                 FROM sectors WHERE lap_time_s IS NOT NULL),
+                 SELECT s.car_number, s.lap,
+                        SUM(s.lap_time_s) OVER (PARTITION BY s.car_number ORDER BY s.lap) AS end_s
+                 FROM sectors s WHERE s.lap_time_s IS NOT NULL),
+               sums AS (SELECT car_number, max(end_s) AS lap_sum, max(lap) AS laps FROM cum GROUP BY car_number),
+               ok AS (
+                 SELECT sm.car_number, sm.lap_sum, cs.total_time_s, cs.laps AS official_laps
+                 FROM sums sm JOIN car_summary cs USING (car_number)
+                 WHERE sm.lap_sum > 0 AND sm.laps = cs.laps
+                   AND abs(sm.lap_sum - cs.total_time_s) <= 0.01 * cs.total_time_s),
+               fit AS (
+                 SELECT c.car_number, c.lap,
+                        c.end_s * ok.total_time_s / ok.lap_sum AS end_adj
+                 FROM cum c JOIN ok USING (car_number)),
                done AS (
-                 SELECT car_number, max(lap) AS laps, max(end_s) AS last_end_s
-                 FROM cum WHERE end_s <= ? GROUP BY car_number)
-               SELECT d.car_number, d.laps, d.last_end_s, c.team, c.drivers,
-                      d.last_end_s + COALESCE(c.penalty_seconds_listed, 0) AS adj_end_s
+                 SELECT car_number, max(lap) AS laps, max(end_adj) AS last_end_s
+                 FROM fit WHERE end_adj <= ? GROUP BY car_number)
+               SELECT d.car_number, d.laps, d.last_end_s, c.team, c.drivers
                FROM done d LEFT JOIN car_summary c USING (car_number)
-               ORDER BY d.laps DESC, adj_end_s ASC
+               ORDER BY d.laps DESC, d.last_end_s ASC
                LIMIT ?""",
             [race_elapsed_s, limit],
         )

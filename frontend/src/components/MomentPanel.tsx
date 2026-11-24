@@ -77,6 +77,14 @@ export function MomentPanel() {
               <div><dt>Race time</dt><dd>{fmtClock(selected.race_elapsed_s)}</dd></div>
               <div><dt>Stage</dt><dd>{moment?.stage ?? "Loading"}</dd></div>
               <div>
+                <dt>Leader at this moment</dt>
+                <dd>
+                  {moment?.rows[0]
+                    ? `${moment.rows[0].team ?? ""}, car ${moment.rows[0].car_number} (${moment.rows[0].laps} laps)`
+                    : "Loading"}
+                </dd>
+              </div>
+              <div>
                 <dt>Leader at the last hourly split</dt>
                 <dd>{selected.leader_team ? `${selected.leader_team}, car ${selected.leader_car}` : "Not known"}</dd>
               </div>
@@ -101,8 +109,9 @@ export function MomentPanel() {
             )}
             {moment && moment.rows.length === 0 && <p className="muted">No laps are recorded before the start.</p>}
             <p className="attribution">
-              Order uses official lap times. Listed penalty time is added in full from the start, so positions near
-              a penalty are approximate. Car 84 has a known gap in its lap records.
+              Order uses official lap times, scaled to each car's official total (which includes penalties). Positions
+              between laps are approximate. Cars 35 and 84 are left out: their lap records do not match their official
+              results.
             </p>
           </>
         )}

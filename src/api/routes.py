@@ -137,7 +137,7 @@ def stage_of(t: float) -> tuple[str, str, int | None]:
 @router.get("/moment", response_model=MomentRow)
 def moment(
     request: Request,
-    t: Annotated[float, Query(ge=-3600, le=40000)],
+    t: Annotated[float, Query(ge=-3600, le=120000)],
 ) -> dict:
     """Race state at a moment: stage, and the running order by laps completed."""
     phase, label, hour = stage_of(t)
