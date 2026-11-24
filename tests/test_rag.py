@@ -79,7 +79,9 @@ def test_pipeline_gathers_car_and_penalties_from_the_database() -> None:
 
 
 @needs_db
-def test_ask_endpoint_without_a_model_returns_evidence_only() -> None:
+def test_ask_endpoint_without_a_model_returns_evidence_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    # create_app(llm=None) falls back to the configured model, so force "no model" explicitly.
+    monkeypatch.setattr("src.api.main.get_text_llm", lambda: None)
     client = TestClient(create_app(llm=None))
     body = client.post("/api/ask", json={"question": "tell me about car 63"}).json()
     assert body["status"] == "evidence_only"
