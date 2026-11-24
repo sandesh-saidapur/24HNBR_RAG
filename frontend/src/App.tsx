@@ -5,7 +5,6 @@ import { CarPanel } from "./components/CarPanel";
 import { CarPhotos } from "./components/CarPhotos";
 import { ClassificationTable } from "./components/ClassificationTable";
 import { Mark } from "./components/Mark";
-import { PhotoSearch } from "./components/PhotoSearch";
 import { PhotoWindow } from "./components/PhotoWindow";
 import { MomentPanel } from "./components/MomentPanel";
 import { HeroTrack } from "./components/HeroTrack";
@@ -114,7 +113,6 @@ export default function App() {
             <h2>Explore the race</h2>
             <span className="muted small">Classification, circuit, clock and questions. Live from the database.</span>
           </div>
-          <PhotoSearch onPick={(s) => setClock(s)} />
           <div className="grid">
             <section className="panel panel-table">
               <ClassificationTable cars={cars} selected={selectedCar} onSelect={setSelectedCar} pace={pace} />
