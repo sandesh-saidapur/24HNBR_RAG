@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { fmtClock } from "../format";
 import type { MediaItem, MomentRow } from "../types";
+import { asset } from "../assets";
 
 type Kind = "all" | "photo" | "video";
 
@@ -48,7 +49,7 @@ export function MomentPanel() {
               onClick={() => setSelected(m)}
               title={`${m.file} at ${fmtClock(m.race_elapsed_s)}`}
             >
-              <img src={`/thumbs/${stem(m.file)}.jpg`} alt="" loading="lazy" />
+              <img src={asset(`thumbs/${stem(m.file)}.jpg`)} alt="" loading="lazy" />
               <span>{fmtClock(m.race_elapsed_s)}</span>
             </button>
           ))}
@@ -60,13 +61,13 @@ export function MomentPanel() {
         {selected && (
           <>
             {selected.media_type === "photo" ? (
-              <img className="moment-photo" src={`/thumbs/${stem(selected.file)}.jpg`} alt={selected.file} />
+              <img className="moment-photo" src={asset(`thumbs/${stem(selected.file)}.jpg`)} alt={selected.file} />
             ) : (
               <video
                 className="moment-photo"
                 key={selected.file}
-                src={`/videos/${stem(selected.file)}.mp4`}
-                poster={`/thumbs/${stem(selected.file)}.jpg`}
+                src={asset(`videos/${stem(selected.file)}.mp4`)}
+                poster={asset(`thumbs/${stem(selected.file)}.jpg`)}
                 controls
                 preload="metadata"
                 playsInline

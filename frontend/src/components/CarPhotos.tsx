@@ -1,4 +1,5 @@
 import type { CarPhotoMap } from "../types";
+import { asset } from "../assets";
 
 interface Props {
   carNumber: number | null;
@@ -21,7 +22,7 @@ export function CarPhotos({ carNumber, photos }: Props) {
         <ul className="car-photos">
           {list.map((s) => (
             <li key={s.src}>
-              <img src={s.src} alt={s.caption} loading="lazy" />
+              <img src={asset(s.src)} alt={s.caption} loading="lazy" />
               <span className="caption">{s.caption}</span>
             </li>
           ))}

@@ -9,7 +9,7 @@ function demoName(path: string): string {
 }
 
 async function get<T>(path: string): Promise<T> {
-  const url = STATIC ? `/demo/${demoName(path)}` : path;
+  const url = STATIC ? `${import.meta.env.BASE_URL}demo/${demoName(path)}` : path;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return (await response.json()) as T;
@@ -36,7 +36,12 @@ export const api = {
   },
   async ask(body: { question: string; car_number?: number; file?: string }): Promise<AskResponse> {
     if (STATIC) {
-      const table = await get<Record<string, AskResponse>>("/api/answers");
+      let table: Record<string, AskResponse>;
+      try {
+        table = await get<Record<string, AskResponse>>("/api/answers");
+      } catch {
+        throw new Error("Prepared answers are not in this build yet.");
+      }
       const found = table[body.question];
       if (!found) throw new Error("Only the prepared questions can be answered in the public demo.");
       return found;

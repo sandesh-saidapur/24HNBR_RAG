@@ -14,6 +14,7 @@ import { Figures } from "./dashboard/Figures";
 import { Hero } from "./dashboard/Hero";
 import { Podium } from "./dashboard/Podium";
 import type { Car, CarPhotoMap, EventData, MediaItem, PaceMap, SlideItem, TrackOutline } from "./types";
+import { asset } from "./assets";
 
 const SECTIONS = [
   { id: "weekend", label: "Weekend" },
@@ -37,10 +38,10 @@ export default function App() {
 
   useEffect(() => {
     // Static assets come from /public; live data comes from the API.
-    fetch("/data/event.json").then((r) => r.json()).then((e: EventData) => setEvent(e)).catch(() => undefined);
-    fetch("/data/pace.json").then((r) => r.json()).then((p: PaceMap) => setPace(p)).catch(() => undefined);
-    fetch("/data/car_photos.json").then((r) => r.json()).then((p: CarPhotoMap) => setPhotos(p)).catch(() => undefined);
-    fetch("/data/slideshow.json").then((r) => r.json()).then((s: SlideItem[]) => setSlides(s)).catch(() => undefined);
+    fetch(asset("data/event.json")).then((r) => r.json()).then((e: EventData) => setEvent(e)).catch(() => undefined);
+    fetch(asset("data/pace.json")).then((r) => r.json()).then((p: PaceMap) => setPace(p)).catch(() => undefined);
+    fetch(asset("data/car_photos.json")).then((r) => r.json()).then((p: CarPhotoMap) => setPhotos(p)).catch(() => undefined);
+    fetch(asset("data/slideshow.json")).then((r) => r.json()).then((s: SlideItem[]) => setSlides(s.map((x) => ({ ...x, src: asset(x.src) })))).catch(() => undefined);
     Promise.all([api.cars(), api.media(), api.track()])
       .then(([c, m, t]) => {
         setCars(c);
