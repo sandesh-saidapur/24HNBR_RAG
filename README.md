@@ -8,6 +8,8 @@
 [![React](https://img.shields.io/badge/UI-React_19_%2B_TypeScript-61DAFB.svg)](https://react.dev/)
 [![Groq](https://img.shields.io/badge/LLM-Groq-F55036.svg)](https://groq.com/)
 
+**Live site:** https://sandesh-saidapur.github.io/24HNBR_RAG/ (static: race timeline, Moments and slideshow; live questions and photo search run locally)
+
 ---
 
 The idea
