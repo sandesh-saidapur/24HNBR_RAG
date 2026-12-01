@@ -47,7 +47,7 @@ Two rules shape the design:
 
 ## Public demo without a server
 
-`scripts/export_static_demo.py` writes every API response to `frontend/public/demo/`, and the dashboard reads those files when built with `VITE_STATIC_DEMO=true`. The owner has confirmed that GPS data may be used in this project. The public copy still leaves out coordinates and capture timestamps, and rounds distances to 50 m. A photo's place is shown only as its nearest track section and that distance, so the public data cannot be used to find where the owner is now. The export fails if a coordinate key appears in its output. Answers to the prepared questions come from `--answers`, which needs a Groq key. Photo search needs the live API.
+`scripts/export_static_demo.py` writes every API response to `frontend/public/demo/`, and the dashboard reads those files when built with `VITE_STATIC_DEMO=true`. The owner has confirmed that GPS data may be used in this project, so each photo's position is exported to 5 decimal places (about 1 m) for the map. Capture timestamps are never written, and distances are rounded to 50 m. The export checks that no capture timestamp appears in its output. Answers to the prepared questions come from `--answers`, which needs a Groq key. Photo search needs the live API.
 
 ```bash
 python scripts/export_static_demo.py --answers   # needs GROQ_API_KEY
