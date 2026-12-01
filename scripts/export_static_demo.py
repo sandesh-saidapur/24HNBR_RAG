@@ -1,8 +1,8 @@
 """Export the API responses as static JSON, so the dashboard can run without the server.
 
-Writes frontend/public/demo/. Coordinates and capture timestamps are never written: the
-owner allowed GPS to be used, and the public copy keeps only the track section name and
-distances rounded to 50 m. A check at the end fails if any coordinate key slips through.
+Writes frontend/public/demo/. Photo positions are exported to 5 decimal places (about 1 m),
+the owner's decision. Capture timestamps are never written, and distances are rounded to 50 m.
+A check at the end fails if a capture timestamp appears in the output.
 
 Run:  python scripts/export_static_demo.py            (timing data and moments)
       python scripts/export_static_demo.py --answers  (also answers the evaluation questions;
@@ -25,8 +25,8 @@ from src.indexing.tabular_store import TimingStore  # noqa: E402
 from src.rag.eval_set import build_eval_set  # noqa: E402
 
 OUT = ROOT / "frontend" / "public" / "demo"
-PRIVATE_KEYS = {"latitude", "longitude", "capture_utc"}
-FORBIDDEN = ("latitude", "longitude", "capture_utc")
+PRIVATE_KEYS = {"capture_utc"}
+FORBIDDEN = ("capture_utc",)  # timestamps are never published
 
 
 def demo_name(path: str) -> str:
@@ -49,6 +49,14 @@ def scrub(value):
     if isinstance(value, list):
         return [scrub(v) for v in value]
     return value
+
+
+def round_positions(media: list[dict]) -> None:
+    """Keep each photo's position, rounded to 5 decimal places (about 1 m)."""
+    for item in media:
+        if item.get("latitude") is not None and item.get("longitude") is not None:
+            item["latitude"] = round(item["latitude"], 5)
+            item["longitude"] = round(item["longitude"], 5)
 
 
 def write(name: str, body) -> None:
@@ -75,9 +83,9 @@ def export(out_dir: Path = OUT, answers: bool = False) -> None:
         write(demo_name(f"/api/cars/{n}/laps?limit=2000"), get(f"/api/cars/{n}/laps?limit=2000"))
     write("penalties.json", get("/api/penalties"))
     media = get("/api/media")
+    round_positions(media)
     write("media.json", media)
     write("track.json", get("/api/track"))
-    write("track_circuit.json", get("/api/track/circuit"))
     hours = get("/api/standings/hours")
     write("standings_hours.json", hours)
     for h in hours:
@@ -85,6 +93,7 @@ def export(out_dir: Path = OUT, answers: bool = False) -> None:
     for item in store.media(None, None):
         t = round(item["race_elapsed_s"])
         write(demo_name(f"/api/moment?t={t}"), get(f"/api/moment?t={t}"))
+    write("track_circuit.json", get("/api/track/circuit"))
 
     if answers:
         live = TestClient(create_app())  # uses the configured text model
@@ -102,6 +111,7 @@ def export(out_dir: Path = OUT, answers: bool = False) -> None:
         text = path.read_text(encoding="utf-8")
         for word in FORBIDDEN:
             assert f'"{word}"' not in text, f"{word} found in {path.name}"
+
 
 
 if __name__ == "__main__":
