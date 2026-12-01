@@ -1,0 +1,154 @@
+{
+ "title": "54th ADAC RAVENOL 24h Nürburgring",
+ "dates": "14–17 May 2026",
+ "figures": [
+  {
+   "value": "352,000",
+   "label": "spectators over the weekend"
+  },
+  {
+   "value": "584",
+   "label": "drivers taking part in the 24h race"
+  },
+  {
+   "value": "161",
+   "label": "cars, as the organiser counts them (the official classification lists 159)"
+  },
+  {
+   "value": "113,861",
+   "label": "overtaking manoeuvres recorded in the race"
+  },
+  {
+   "value": "over 17,000",
+   "label": "laps of the Nordschleife by all participants combined"
+  },
+  {
+   "value": "440,000 km",
+   "label": "distance covered, about eleven times round the Earth"
+  },
+  {
+   "value": "2,500",
+   "label": "full-time and volunteer staff from ADAC Nordrhein and Nürburgring 1927"
+  },
+  {
+   "value": "1,200 marshals",
+   "label": "positioned around the Nordschleife in 17 sections"
+  },
+  {
+   "value": "90 marshals",
+   "label": "deployed in the pit lane"
+  },
+  {
+   "value": "54 team",
+   "label": "DMSB safety members serving in shifts, in eleven safety vehicles"
+  }
+ ],
+ "podium": [
+  {
+   "position": 1,
+   "car_number": 80,
+   "status": "classified",
+   "team": "Winward Racing",
+   "drivers": "Engel Maro;Stolz Luca;Schiller Fabian;Martin Maxime",
+   "total_time_s": 86727.664
+  },
+  {
+   "position": 2,
+   "car_number": 34,
+   "status": "classified",
+   "team": "Walkenhorst Motorsport",
+   "drivers": "Krognes Christian;Drudi Mattia;Thiim Nicki",
+   "total_time_s": 86876.414
+  },
+  {
+   "position": 3,
+   "car_number": 99,
+   "status": "classified",
+   "team": "ROWE RACING",
+   "drivers": "Harper Daniel;Hesse Max;Van der Linde Sheldon;Vanthoor Dries",
+   "total_time_s": 86893.738
+  },
+  {
+   "position": null,
+   "car_number": 84,
+   "status": "DSQ",
+   "team": "Red Bull Team ABT",
+   "drivers": "Engstler Luca;Bortolotti Mirko;Niederhauser Patric",
+   "total_time_s": 86859.975
+  }
+ ],
+ "statements": [
+  {
+   "car_number": 80,
+   "people": [
+    {
+     "name": "Maro Engel",
+     "role": "Winner",
+     "summary": "Called the win incredible and thanked the fans, and the team that repaired his car after a qualifying accident."
+    },
+    {
+     "name": "Maxime Martin",
+     "role": "Winner",
+     "summary": "Described a hard but fair fight with the sister car once the rain arrived, credited the tyre choice, and apologised to the other team for its technical setback."
+    },
+    {
+     "name": "Fabian Schiller",
+     "role": "Winner",
+     "summary": "His first major endurance win, after years of near misses in GT racing; he credited Mercedes and his teammates."
+    },
+    {
+     "name": "Luca Stolz",
+     "role": "Winner",
+     "summary": "Said the tyre call, wet tyres over intermediates, decided the race, and that the team brought the car home."
+    }
+   ]
+  },
+  {
+   "car_number": 34,
+   "people": [
+    {
+     "name": "Christian Krognes",
+     "role": "2nd official",
+     "summary": "Had started to believe in a podium the evening before; said the team kept the car on track and earned the result."
+    },
+    {
+     "name": "Mattia Drudi",
+     "role": "2nd official",
+     "summary": "Called the final stint very tough, and the switch to intermediates a brave call that paid off as the track got wetter."
+    },
+    {
+     "name": "Nicki Thiim",
+     "role": "2nd official",
+     "summary": "The first podium for Aston Martin at the 24h Nürburgring, unexpected for a team that came only to take part."
+    }
+   ]
+  },
+  {
+   "car_number": 84,
+   "people": [
+    {
+     "name": "Mirko Bortolotti",
+     "role": "disqualified",
+     "summary": "Described contact in the opening phase after a jump start by the sister car, and said the team never gave up."
+    },
+    {
+     "name": "Luca Engstler",
+     "role": "disqualified",
+     "summary": "After taking pole, the car dropped to 49th on the opening lap; the team fought back."
+    },
+    {
+     "name": "Patric Niederhauser",
+     "role": "disqualified",
+     "summary": "Counted the result among his greatest achievements, after a long fight back from the early phase."
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "The Event in Figures, ADAC RAVENOL 24h Nürburgring (24h-rennen.de)",
+  "Winners' Press Conference Quotes, 17 May 2026 (https://www.24h-rennen.de/en/2026/05/17/winners-press-conference-quotes-4/)",
+  "Official final result, 54th ADAC RAVENOL 24h Nürburgring (wige timing)",
+  "Second-placed Abt-Lamborghini subsequently disqualified (organiser news)"
+ ],
+ "note": "Statements are the author's short summaries of the press-conference remarks, given before the disqualification of car 84."
+}
